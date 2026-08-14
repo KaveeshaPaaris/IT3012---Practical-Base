@@ -72,6 +72,10 @@ class VisualGridHuntGame:
             'facing':     self.agent_facing,
             'score':      self.score,
             'remaining_food': len(self.food_positions),
+            'grid_size':  (self.width, self.height),
+            'walls':      list(self.walls),
+            'all_food':   list(self.food_positions),
+            'agent_pos':  tuple(self.agent_pos)
         }
 
     def execute_action(self, action: str):
@@ -428,14 +432,35 @@ if __name__ == "__main__":
         "IT3012 — Agent Selection",
         "Which agent?\n\n"
         "  1 = SimpleReflexAgent  (will get trapped)\n"
-        "  2 = ModelBasedAgent    (uses memory to escape)\n\n"
-        "Enter 1 or 2:",
+        "  2 = ModelBasedAgent    (uses memory to escape)\n"
+        "  3 = SearchAgent        (offline planning)\n\n"
+        "Enter 1, 2, or 3:",
         parent=root,
     )
 
     if choice == '2':
         agent_cls = ModelBasedAgent
         title_suffix = "Model-Based Agent (Step 1.3)"
+    elif choice == '3':
+        from agent import SearchAgent
+        algo = sd.askstring(
+            "Algorithm Selection",
+            "Which algorithm?\n(BFS, DFS, or UCS)",
+            parent=root
+        )
+        if algo:
+            algo = algo.upper()
+        else:
+            algo = 'BFS'
+            
+        def make_search_agent():
+            agent = SearchAgent()
+            if algo in ['BFS', 'DFS', 'UCS']:
+                agent.active_algo = algo
+            return agent
+            
+        agent_cls = make_search_agent
+        title_suffix = f"Search Agent ({algo})"
     else:
         agent_cls = SimpleReflexAgent
         title_suffix = "Simple Reflex Agent (Step 1.2)"

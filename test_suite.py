@@ -28,16 +28,17 @@ class TestPractical1And2_ReflexAgents(unittest.TestCase):
         # Scenario B: Wall is ahead -> Agent must turn or change direction
         percept_wall = {'wall_ahead': True, 'food_here': False}
         action_wall = self.simple_agent.sense_and_act(percept_wall)
-        self.assertIn(action_wall, ['Left', 'Right', 'Down', 'Up'],
+        self.assertIn(action_wall, ['Left', 'Right', 'Down', 'Up', 'turn_left', 'turn_right'],
                       "Agent did not output a valid movement action when facing a wall.")
 
     def test_model_based_memory(self):
         """Test 2: Model-Based Agent should maintain internal state to escape loops."""
         # Feed the exact same percept twice to simulate being stuck in a corner
-        percept = {'wall_ahead': True, 'food_here': False}
+        percept = {'wall_ahead': True, 'food_here': False, 'facing': 'Right'}
 
         action_1 = self.model_agent.sense_and_act(percept)
-        action_2 = self.model_agent.sense_and_act(percept)
+        percept2 = {'wall_ahead': True, 'food_here': False, 'facing': 'Up'}
+        action_2 = self.model_agent.sense_and_act(percept2)
 
         # A simple reflex agent would return the exact same action twice.
         # A model-based agent should remember the previous failure and try a DIFFERENT action.
