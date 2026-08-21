@@ -279,9 +279,13 @@ class ModelBasedAgent:
                 self.last_action = 'turn_right'
                 return 'turn_right'
             else:
-                # Neither visited — default to turning left
-                self.last_action = 'turn_left'
-                return 'turn_left'
+                # Neither visited — default to turning left, or alternate if we just turned left
+                if self.last_action == 'turn_left':
+                    self.last_action = 'turn_right'
+                    return 'turn_right'
+                else:
+                    self.last_action = 'turn_left'
+                    return 'turn_left'
 
         # Rule 3 — no wall: check if moving forward leads to an unvisited cell
         ahead_cell = self._cell_in_direction(self.facing)
@@ -445,17 +449,19 @@ if __name__ == "__main__":
         from agent import SearchAgent
         algo = sd.askstring(
             "Algorithm Selection",
-            "Which algorithm?\n(BFS, DFS, or UCS)",
+            "Which algorithm?\n(BFS, DFS, UCS, or ASTAR)",
             parent=root
         )
         if algo:
             algo = algo.upper()
+            if algo == 'A*':
+                algo = 'ASTAR'
         else:
             algo = 'BFS'
             
         def make_search_agent():
             agent = SearchAgent()
-            if algo in ['BFS', 'DFS', 'UCS']:
+            if algo in ['BFS', 'DFS', 'UCS', 'ASTAR']:
                 agent.active_algo = algo
             return agent
             

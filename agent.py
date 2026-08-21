@@ -2,6 +2,7 @@
 from collections import deque
 import heapq
 import random
+import math
 
 from visual_grid_game import SimpleReflexAgent, ModelBasedAgent
 
@@ -11,6 +12,15 @@ class SearchAgent:
     def __init__(self):
         self.plan = []
         self.active_algo = 'BFS'
+
+    def manhattan_distance(self, pos, goal):
+        """Calculates Manhattan distance: h(n) = |x1 - x2| + |y1 - y2|"""
+        return abs(pos[0] - goal[0]) + abs(pos[1] - goal[1])
+
+    def euclidean_distance(self, pos, goal):
+        """Calculates Euclidean distance: h(n) = sqrt((x1 - x2)^2 + (y1 - y2)^2)"""
+        return math.sqrt((pos[0] - goal[0])**2 + (pos[1] - goal[1])**2)
+
         
     def _get_successors(self, state, walls, grid_size):
         """Returns valid adjacent states and the action to get there."""
@@ -96,6 +106,40 @@ class SearchAgent:
                 if next_state not in reached or new_cost < reached[next_state]:
                     heapq.heappush(frontier, (new_cost, next_state, path + [action]))
                     
+    def astar_search(self, start_pos, goal_pos, walls, grid_size, heuristic_type='manhattan'):
+        if start_pos == goal_pos:
+            return []
+
+        # Choose heuristic function
+        if heuristic_type == 'manhattan':
+            h_func = self.manhattan_distance
+        elif heuristic_type == 'euclidean':
+            h_func = self.euclidean_distance
+        else:
+            h_func = self.manhattan_distance
+
+        # Priority queue tuple format: (f_cost, g_cost, current_pos, path_taken)
+        start_h = h_func(start_pos, goal_pos)
+        frontier = [(start_h, 0, start_pos, [])]
+        reached_states = set()
+
+        while frontier:
+            f_cost, g_cost, current_pos, path_taken = heapq.heappop(frontier)
+
+            if current_pos == goal_pos:
+                return path_taken
+
+            if current_pos in reached_states:
+                continue
+            reached_states.add(current_pos)
+
+            for action, next_state in self._get_successors(current_pos, walls, grid_size):
+                if next_state not in reached_states:
+                    g_new = g_cost + 1
+                    h_new = h_func(next_state, goal_pos)
+                    f_new = g_new + h_new
+                    heapq.heappush(frontier, (f_new, g_new, next_state, path_taken + [action]))
+
         return []
 
     def sense_and_act(self, percept: dict) -> str:
@@ -117,6 +161,8 @@ class SearchAgent:
                 self.plan = self.dfs_search(agent_pos, closest_food, walls, grid_size)
             elif self.active_algo == 'UCS':
                 self.plan = self.ucs_search(agent_pos, closest_food, walls, grid_size)
+            elif self.active_algo == 'AStar':
+                self.plan = self.astar_search(agent_pos, closest_food, walls, grid_size, heuristic_type='manhattan')
                 
         if self.plan:
             return self.plan.pop(0)
