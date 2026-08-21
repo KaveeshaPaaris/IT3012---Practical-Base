@@ -161,7 +161,7 @@ class SearchAgent:
                 self.plan = self.dfs_search(agent_pos, closest_food, walls, grid_size)
             elif self.active_algo == 'UCS':
                 self.plan = self.ucs_search(agent_pos, closest_food, walls, grid_size)
-            elif self.active_algo == 'AStar':
+            elif self.active_algo in ['AStar', 'ASTAR']:
                 self.plan = self.astar_search(agent_pos, closest_food, walls, grid_size, heuristic_type='manhattan')
                 
         if self.plan:

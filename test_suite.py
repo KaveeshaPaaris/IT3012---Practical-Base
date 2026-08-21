@@ -165,6 +165,22 @@ class TestPractical4_AStarAgent(unittest.TestCase):
         is_empty_or_none = (path is None) or (len(path) == 0)
         self.assertTrue(is_empty_or_none, "A* should return None or [] when the goal is unreachable.")
 
+    def test_astar_sense_and_act(self):
+        """Test 5: Verify that sense_and_act integrates A* search for both 'AStar' and 'ASTAR' configurations."""
+        percept = {
+            'agent_pos': (0, 0),
+            'all_food': [(0, 1)],
+            'walls': [],
+            'grid_size': (2, 2)
+        }
+        # Test case-insensitive/variant active_algo configurations
+        for algo in ['AStar', 'ASTAR']:
+            self.search_agent.active_algo = algo
+            self.search_agent.plan = []
+            action = self.search_agent.sense_and_act(percept)
+            self.assertEqual(action, 'Up', f"A* did not plan correctly for algo={algo}.")
+
+
 
 if __name__ == '__main__':
     # Run the test suite
