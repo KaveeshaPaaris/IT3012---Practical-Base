@@ -5,6 +5,7 @@ import random
 import math
 
 from visual_grid_game import SimpleReflexAgent, ModelBasedAgent
+from logic_engine import KnowledgeBase
 
 class SearchAgent:
     """A search agent that plans offline using BFS, DFS, or UCS."""
@@ -12,6 +13,9 @@ class SearchAgent:
     def __init__(self):
         self.plan = []
         self.active_algo = 'BFS'
+        self.kb = KnowledgeBase()
+        self.kb.tell_rule(['TargetVisible', 'HasDust'], 'SafeToEngage')
+        self.kb.tell_rule(['SafeToEngage', 'BloodseekerMissing'], 'Retreat')
 
     def manhattan_distance(self, pos, goal):
         """Calculates Manhattan distance: h(n) = |x1 - x2| + |y1 - y2|"""
@@ -134,6 +138,17 @@ class SearchAgent:
             reached_states.add(current_pos)
 
             for action, next_state in self._get_successors(current_pos, walls, grid_size):
+                # Step 3.2: Validating Feasibility in A*
+                self.kb.clear_facts()
+                # Feed percepts for the specific tile here (mock example below)
+                # self.kb.tell_fact('TargetVisible')
+                # self.kb.tell_fact('HasDust')
+                # self.kb.tell_fact('BloodseekerMissing')
+                
+                self.kb.forward_chain()
+                if 'Retreat' in self.kb.facts:
+                    continue  # Mark tile as Infeasible and skip it
+                
                 if next_state not in reached_states:
                     g_new = g_cost + 1
                     h_new = h_func(next_state, goal_pos)
